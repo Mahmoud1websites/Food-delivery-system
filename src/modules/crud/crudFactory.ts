@@ -7,6 +7,7 @@ import { authenticate, authorize } from "../../middlewares/auth";
 import { validate } from "../../middlewares/validate";
 import { paginatedResponse } from "../../utils/pagination";
 import { Role } from "../../types/roles";
+import { idParam, paginationQuery } from "../../validation/common";
 
 export interface CrudConfig<S extends ZodObject<ZodRawShape>> {
   table: string;                 // DB table name
@@ -27,16 +28,9 @@ export function createCrudRouter<S extends ZodObject<ZodRawShape>>(cfg: CrudConf
   const writeRoles = cfg.writeRoles ?? ["admin"];
   const selectList = cfg.select?.map((c) => `"${c}"`).join(", ") ?? "*";
 
-  const idSchema = idType === "uuid" ? z.string().uuid() : z.coerce.number().int().positive();
-  const paramsSchema = z.object({ id: idSchema });
+  const paramsSchema = idType === "uuid" ? z.object({ id: z.string().uuid() }) : idParam;
   const sortFields = [idColumn, ...(cfg.sortable ?? [])] as [string, ...string[]];
-  const listQuery = z.object({
-    page: z.coerce.number().int().min(1).default(1),
-    limit: z.coerce.number().int().min(1).max(100).default(10),
-    search: z.string().trim().max(100).optional(),
-    sortBy: z.enum(sortFields).default(idColumn),
-    order: z.enum(["asc", "desc"]).default("asc"),
-  });
+  const listQuery = paginationQuery(sortFields);
   const updateSchema = schema
     .partial()
     .refine((v) => Object.keys(v).length > 0, { message: "At least one field is required" });

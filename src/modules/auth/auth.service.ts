@@ -3,18 +3,18 @@ import { pool } from "../../config/db";
 import { AppError } from "../../utils/AppError";
 import { signToken } from "../../utils/jwt";
 
-// Assumes users(id, name, email, password_hash, role) - see sql/auth_migration.sql
-const PUBLIC_COLUMNS = "id, name, email, role";
+// users(id, full_name, email, phone, password_hash, role)
+const PUBLIC_COLUMNS = "id, full_name, email, phone, role";
 
-export const registerUser = async (name: string, email: string, password: string) => {
+export const registerUser = async (full_name: string, email: string, phone: string, password: string) => {
   const exists = await pool.query("SELECT 1 FROM users WHERE email = $1", [email]);
   if (exists.rowCount) throw new AppError(409, "Email is already registered");
 
   const hash = await bcrypt.hash(password, 12);
   // role is never taken from the client; new accounts are always 'customer'
   const { rows } = await pool.query(
-    `INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, 'customer') RETURNING ${PUBLIC_COLUMNS}`,
-    [name, email, hash]
+    `INSERT INTO users (full_name, email, phone, password_hash, role) VALUES ($1, $2, $3, $4, 'customer') RETURNING ${PUBLIC_COLUMNS}`,
+    [full_name, email, phone, hash]
   );
   return rows[0];
 };

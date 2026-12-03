@@ -4,8 +4,8 @@ import { clearAuthCookie, setAuthCookie } from "../../utils/jwt";
 import * as service from "./auth.service";
 
 export const register = asyncHandler(async (req: Request, res: Response) => {
-  const { name, email, password } = req.body;
-  const user = await service.registerUser(name, email, password);
+  const { full_name, email, phone, password } = req.body;
+  const user = await service.registerUser(full_name, email, phone, password);
   res.status(201).json({ success: true, data: user });
 });
 
