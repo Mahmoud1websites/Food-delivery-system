@@ -1,5 +1,8 @@
-import { Request, Response, NextFunction } from "express";
-import { AppError } from "../utils/AppError";
+import type { RequestHandler } from 'express';
+import { NotFoundError } from '../errors/httpErrors';
+import { ErrorCodes } from '../errors/errorCodes';
 
-export const notFound = (req: Request, _res: Response, next: NextFunction) =>
-  next(new AppError(404, `Route not found: ${req.method} ${req.originalUrl}`));
+/** Catches requests to routes that don't exist. Register after all routes, before errorHandler. */
+export const notFound: RequestHandler = (req, _res, next) => {
+  next(new NotFoundError(`Route ${req.method} ${req.originalUrl} not found`, ErrorCodes.ROUTE_NOT_FOUND));
+};
