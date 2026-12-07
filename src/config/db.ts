@@ -1,9 +1,10 @@
-import { Pool } from "pg";
-import { env } from "./env";
+import pg from 'pg';
+import { env } from './env';
 
-export const pool = new Pool({
-  connectionString: env.DATABASE_URL,
-  ssl: env.DB_SSL ? { rejectUnauthorized: false } : false,
+export const db = new pg.Pool({
+    host: env.db.host,
+    port: env.db.port,
+    user: env.db.user,
+    password: env.db.password,
+    database: env.db.name,
 });
-
-pool.on("error", (err) => console.error("Unexpected DB error:", err));
