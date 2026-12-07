@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import type { Request, Response, NextFunction } from 'express';
+import { env } from '../config/env';
 
 declare global {
     namespace Express {
@@ -16,7 +17,7 @@ export function authenticate(req: Request, res: Response, next: NextFunction) {
     }
 
     try {
-        const secret = process.env.JWT_SECRET!;
+        const secret = env.jwt.secret;
         const payload = jwt.verify(token, secret, { algorithms: ['HS256'] });
         if (typeof payload === 'string') throw new Error('Invalid token');
 
