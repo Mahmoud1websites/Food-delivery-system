@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "ts-node-dev src/server.ts"
+    "dev": "tsx watch src/server.ts"
   },
   "dependencies": {
     "argon2": "^0.45.2",
