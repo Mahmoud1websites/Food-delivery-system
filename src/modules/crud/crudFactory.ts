@@ -18,6 +18,7 @@ export interface CrudConfig<S extends ZodObject<ZodRawShape>> {
   searchColumns?: string[];      // columns used by ?search=
   sortable?: string[];           // extra columns allowed in ?sortBy=
   readRoles?: Role[];            // who can GET (default: any authenticated user)
+  operations?: ("list" | "get" | "create" | "update" | "delete")[];
   writeRoles?: Role[];           // who can POST/PUT/DELETE (default: admin)
 }
 
@@ -36,6 +37,15 @@ export function createCrudRouter<S extends ZodObject<ZodRawShape>>(cfg: CrudConf
     .refine((v) => Object.keys(v).length > 0, { message: "At least one field is required" });
 
   const router = Router();
+
+  // Disabled operations leave this router, so the request ends in a 404
+  const allowed = cfg.operations ?? ["list", "get", "create", "update", "delete"];
+  const skip = (_req: Request, _res: Response, next: (err?: any) => void) => next("router");
+  if (!allowed.includes("list")) router.get("/", skip);
+  if (!allowed.includes("get")) router.get("/:id", skip);
+  if (!allowed.includes("create")) router.post("/", skip);
+  if (!allowed.includes("update")) router.put("/:id", skip);
+  if (!allowed.includes("delete")) router.delete("/:id", skip);
   const readGuards = cfg.readRoles ? [authenticate, authorize(...cfg.readRoles)] : [authenticate];
   const writeGuards = [authenticate, authorize(...writeRoles)];
 

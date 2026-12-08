@@ -48,3 +48,19 @@ export const PAYMENT_STATUS = ["pending", "paid", "failed", "refunded"] as const
 export const PAYMENT_METHOD = ["cash", "card"] as const;
 export const DELIVERY_STATUS = ["assigned", "picked_up", "delivered", "cancelled"] as const;
 export const ORDER_ITEM_STATUS = ["pending", "preparing", "ready"] as const;
+ 
+export const bool = z.boolean(); 
+
+export const imageUrl = z.string().trim().url("Must be a valid URL").max(500);
+
+export const nullableTimestamp = timestamp.nullable();
+
+export const latitude = z
+  .number({ required_error: "Required", invalid_type_error: "Must be a number" })
+  .min(-90, "Latitude must be between -90 and 90")
+  .max(90, "Latitude must be between -90 and 90");
+
+export const longitude = z
+  .number({ required_error: "Required", invalid_type_error: "Must be a number" })
+  .min(-180, "Longitude must be between -180 and 180")
+  .max(180, "Longitude must be between -180 and 180");

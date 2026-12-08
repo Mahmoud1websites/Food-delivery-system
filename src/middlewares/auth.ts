@@ -15,7 +15,7 @@ export function authenticate(req: Request, _res: Response, next: NextFunction) {
 
   try {
     const payload = jwt.verify(token, env.JWT_SECRET) as JwtPayload;
-    req.user = { id: String(payload.sub), role: payload.role as Role };
+    req.user = { id: String(payload.id), role: payload.role as Role };
     next();
   } catch (error) {
     if (error instanceof jwt.TokenExpiredError) {
